@@ -79,7 +79,7 @@ class DiscreteLadderRegressor:
                     ATA[i][j] += row[i] * row[j]
 
         for i in range(num_features):
-            ATA[i][i] += type(ATA[i][i](str(self.regularization))
+            ATA[i][i] += type(ATA[i][i])(str(self.regularization))
 
         self.weights = self._solve_linear_system(ATA, ATy)
 
