@@ -1,21 +1,58 @@
 import streamlit as st
-from Discrete_Ladder_Regressor import DiscreteLadderRegressor
-from azimuth_ladder_regressor import AzimuthLadderRegressor
-from factorial_classifier import FactorialRadialClassifier
+
+# Safe imports handling both Title_Case and snake_case filenames on GitHub
+try:
+    from Discrete_Ladder_Regressor import DiscreteLadderRegressor
+except ModuleNotFoundError:
+    from discrete_ladder_regressor import DiscreteLadderRegressor
+
+try:
+    from Azimuth_Ladder_Regressor import AzimuthLadderRegressor
+except ModuleNotFoundError:
+    from azimuth_ladder_regressor import AzimuthLadderRegressor
+
+try:
+    from Factorial_Radial_Classifier import FactorialRadialClassifier
+except ModuleNotFoundError:
+    from factorial_classifier import FactorialRadialClassifier
+
+try:
+    from Discrete_Logarithm_Learner import DiscreteLogarithmLearner
+except ModuleNotFoundError:
+    from discrete_logarithm_learner import DiscreteLogarithmLearner
+
+try:
+    from Discrete_antilog_learner import DiscreteAntilogLearner
+except ModuleNotFoundError:
+    from discrete_antilog_learner import DiscreteAntilogLearner
+
+try:
+    from Phi_Harmonic_Perceptron import PhiHarmonicPerceptron
+except ModuleNotFoundError:
+    from phi_harmonic_perceptron import PhiHarmonicPerceptron
+
 
 st.set_page_config(page_title="Kitana Discrete ML Engine", layout="centered")
 st.title("Kitana: Discrete Geometric ML Engine")
-st.write("Interactive browser demo powered by discrete summation ladders, 28-digit Decimal Gaussian elimination, and factorial containers.")
+st.write("Interactive browser demo powered by discrete summation ladders, Golden Ratio (φ) harmonics, and factorial containers.")
 
-tab1, tab2, tab3 = st.tabs(["Ladder Regressor", "Azimuth Predictor", "Factorial Classifier"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "Ladder Regressor",
+    "Azimuth Predictor",
+    "Factorial Classifier",
+    "Discrete Log",
+    "Discrete Antilog",
+    "φ-Harmonic Perceptron"
+])
 
+# --- TAB 1: DISCRETE LADDER REGRESSOR ---
 with tab1:
     st.subheader("Discrete Ladder Regressor")
     max_lvl = st.slider("Escalating Ladder Level (n)", min_value=2, max_value=5, value=3)
-    test_x = st.number_input("Enter an input value (x) to predict:", value=6.0, step=0.5)
+    test_x = st.number_input("Enter an input value (x) to predict:", value=6.0, step=0.5, key="ladder_x")
 
-    X_train = [1, 2, 3, 4, 5]
-    y_train = [3, 12, 33, 72, 135]
+    X_train = [1, 2, 3, 4, 5, 7, 8]
+    y_train = [3, 14, 45, 112, 235, 735, 1152]
 
     model = DiscreteLadderRegressor(max_level=max_lvl)
     model.fit(X_train, y_train)
@@ -23,12 +60,13 @@ with tab1:
 
     st.metric(label=f"Predicted Output for x = {test_x}", value=f"{pred:.4f}")
 
+# --- TAB 2: AZIMUTH PREDICTOR ---
 with tab2:
     st.subheader("Wellbore Circular Azimuth Predictor")
-    depth_in = st.number_input("Target Depth Station:", value=6.0, step=0.5)
+    depth_in = st.number_input("Target Depth Station:", value=6.0, step=0.5, key="az_depth")
 
-    depths_train = [1, 2, 3, 4, 5]
-    azimuths_train = [350.0, 356.0, 2.0, 9.0, 18.0]
+    depths_train = [1, 2, 3, 4, 5, 7, 8]
+    azimuths_train = [346.0, 351.0, 356.0, 1.0, 6.0, 16.0, 21.0]
 
     az_model = AzimuthLadderRegressor(max_level=3)
     az_model.fit(depths_train, azimuths_train)
@@ -36,15 +74,68 @@ with tab2:
 
     st.metric(label=f"Predicted Azimuth at Station {depth_in}", value=f"{pred_az:.2f}°")
 
+# --- TAB 3: FACTORIAL RADIAL CLASSIFIER ---
 with tab3:
     st.subheader("Factorial-Bounded Radial Classifier")
-    sample_val = st.number_input("Enter a numeric value to classify:", value=2.02, step=0.1)
+    max_dim = st.slider("Max Factorial Container Dimension (n!)", min_value=3, max_value=12, value=8)
+    sample_val = st.number_input("Enter a numeric value to classify:", value=2.02, step=0.1, key="fact_x")
 
-    X_cls = [1.1, 1.5, 1.9, 7.5, 8.0, 8.5]
+    X_cls = [1.1, 1.5, 1.9, 6.8, 7.2, 7.7]
     y_cls = ["Low_State", "Low_State", "Low_State", "High_State", "High_State", "High_State"]
 
-    clf = FactorialRadialClassifier(max_dimension=8)
+    clf = FactorialRadialClassifier(max_dimension=max_dim)
     clf.fit(X_cls, y_cls)
     label = clf.predict([sample_val])[0]
 
-    st.metric(label="Predicted State", value=label)
+    st.metric(label="Predicted Class State", value=label)
+
+# --- TAB 4: DISCRETE LOGARITHM LEARNER ---
+with tab4:
+    st.subheader("Discrete Logarithm Learner (Layer Peeling)")
+    log_base = st.number_input("Logarithm Base (x):", min_value=2.0, value=10.0, step=1.0, key="log_base")
+    target_y = st.number_input("Target Exponential Value (Y = x^n):", min_value=0.1, value=41.5, step=1.0, key="log_y")
+
+    log_learner = DiscreteLogarithmLearner(base=log_base, decimal_precision=8)
+    res_log = log_learner.extract_discrete_log_layers(target_y)
+
+    col1, col2 = st.columns(2)
+    col1.metric(label=f"Solved Logarithm log_{int(log_base)}({target_y})", value=f"{res_log['learned_exponent_n']:.6f}")
+    col2.metric(label="Discrete Differential (Y / x)", value=f"{res_log['differential_x_n_minus_1']:.4f}")
+
+# --- TAB 5: DISCRETE ANTILOG LEARNER ---
+with tab5:
+    st.subheader("Discrete Antilogarithm Learner (Sum-of-Squares Collapse)")
+    anti_base = st.number_input("Base (x):", min_value=2.0, value=10.0, step=1.0, key="anti_base")
+    exp_n = st.number_input("Logarithm Exponent (n):", value=1.618048, step=0.1, format="%.6f", key="anti_n")
+
+    antilog_learner = DiscreteAntilogLearner(base=anti_base)
+    res_anti = antilog_learner.sum_of_squares_antilog(exp_n)
+
+    col1, col2 = st.columns(2)
+    col1.metric(label=f"Reconstructed Antilog ({int(anti_base)}^n)", value=f"{res_anti['antilog_result_Y']:.4f}")
+    col2.metric(label="Upper Boundary (x^(n-1))", value=f"{res_anti['upper_boundary_x_n_minus_1']:.2f}")
+
+# --- TAB 6: PHI-HARMONIC PERCEPTRON ---
+with tab6:
+    st.subheader("Golden Ratio (φ) Harmonic Perceptron")
+    freq_ratio = st.number_input("Frequency Ratio:", value=1.618, step=0.05, key="phi_freq")
+    amp_ratio = st.number_input("Amplitude Ratio:", value=2.016, step=0.05, key="phi_amp")
+
+    X_phi = [
+        [0.5, 1.118],
+        [0.6, 1.250],
+        [1.618, 2.016],
+        [2.0, 2.618]
+    ]
+    y_phi = [0, 0, 1, 1]
+
+    perceptron = PhiHarmonicPerceptron(learning_rate=0.08, epochs=200)
+    perceptron.fit(X_phi, y_phi)
+
+    prob = perceptron.predict_proba([[freq_ratio, amp_ratio]])[0]
+    cls_pred = perceptron.predict([[freq_ratio, amp_ratio]])[0]
+
+    col1, col2 = st.columns(2)
+    col1.metric(label="Predicted Class", value=f"Class {cls_pred}")
+    col2.metric(label="φ-Harmonic Activation Score", value=f"{prob:.4f}")
+
