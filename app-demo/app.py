@@ -17,9 +17,9 @@ except ModuleNotFoundError:
     from factorial_classifier import FactorialRadialClassifier
 
 try:
-    from Discrete_Logarithm_Learner import DiscreteLogarithmLearner
+    from Discrete_log_fn import DiscreteLogarithmLearner
 except ModuleNotFoundError:
-    from discrete_logarithm_learner import DiscreteLogarithmLearner
+    from discrete_log_fn import DiscreteLogarithmLearner
 
 try:
     from Discrete_antilog_learner import DiscreteAntilogLearner
