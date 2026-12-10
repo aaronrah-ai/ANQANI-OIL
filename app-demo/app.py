@@ -68,6 +68,7 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "Discrete Log",
     "Discrete Antilog",
     "φ-Harmonic Perceptron"
+    "Geoscience and Grinding Taylor"
 ])
 
 # --- TAB 1: DISCRETE LADDER REGRESSOR ---
@@ -159,6 +160,73 @@ with tab6:
 
     prob = perceptron.predict_proba([[freq_ratio, amp_ratio]])[0]
     cls_pred = perceptron.predict([[freq_ratio, amp_ratio]])[0]
+
+with tab_geo:
+    st.header("Azimuthal Equidistant Mapper & Grinding Taylor Solver")
+    st.write("Model planar wellbore trajectory, target azimuth, and decelerating drill-bit grinding speed toward a reservoir pocket.")
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.subheader("1. Wellhead & Target Coordinates (Meters)")
+        start_east = st.number_input("Start Easting (m)", value=0.0, step=50.0)
+        start_north = st.number_input("Start Northing (m)", value=0.0, step=50.0)
+        target_east = st.number_input("Target Reservoir Easting (m)", value=600.0, step=50.0)
+        target_north = st.number_input("Target Reservoir Northing (m)", value=800.0, step=50.0)
+
+    with col2:
+        st.subheader("2. Taylor Grinding Parameters")
+        v0 = st.slider("Initial Grinding Speed v0 (m/hr)", min_value=20.0, max_value=300.0, value=160.0, step=10.0)
+        a0 = st.slider("Rock Resistance / Braking a0 (m/hr²)", min_value=0.0, max_value=40.0, value=12.0, step=1.0)
+        j0 = st.slider("Touchdown Jerk j0 (m/hr³)", min_value=0.0, max_value=2.0, value=0.2, step=0.05)
+        total_time = st.slider("Total Drilling Time (hrs)", min_value=2.0, max_value=24.0, value=10.0, step=1.0)
+        steps = st.slider("Discrete Time Stages", min_value=3, max_value=12, value=5)
+
+    # Run GrindingTaylorSolver
+    drill = GrindingTaylorSolver(start_east, start_north, target_east, target_north)
+    trajectory = drill.simulate_approach(
+        initial_speed_v0=v0,
+        braking_a0=a0,
+        jerk_j0=j0,
+        total_time=total_time,
+        steps=steps
+    )
+
+    # Top Summary Metrics
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Target Azimuth", f"{drill.azimuth_deg:.2f}°")
+    m2.metric("Initial Planar Distance (D0)", f"{drill.D0:.2f} m")
+    final_rem = trajectory[-1]["remaining_distance"] if trajectory else 0.0
+    m3.metric("Final Remaining Distance", f"{final_rem:.2f} m")
+
+    # Display Stage-by-Stage Table
+    if trajectory:
+        st.subheader("Stage-by-Stage Decelerating Approach")
+        st.dataframe(trajectory, use_container_width=True)
+
+        # Built-in Streamlit Charts (Zero extra plotting libraries needed)
+        chart_data = {
+            f"Stage {r['stage']} ({r['cumulative_time_t']:.1f}h)": {
+                "Grinding Speed (m/hr)": r["grinding_speed"],
+                "Remaining Distance (m)": r["remaining_distance"]
+            }
+            for r in trajectory
+        }
+        st.subheader("Speed vs. Remaining Distance Over Time")
+        st.line_chart(chart_data)
+
+    # Optional Azimuthal Equidistant Lat/Lon Check if mapper is present
+    if AzimuthalEquidistantMapper is not None:
+        st.divider()
+        st.subheader("Azimuthal Equidistant Geographic Projection")
+        c_lat = st.number_input("Center Wellhead Latitude (°)", value=10.28, format="%.4f")
+        c_lon = st.number_input("Center Wellhead Longitude (°)", value=-61.46, format="%.4f")
+        t_lat = st.number_input("Target Pocket Latitude (°)", value=10.35, format="%.4f")
+        t_lon = st.number_input("Target Pocket Longitude (°)", value=-61.40, format="%.4f")
+
+        mapper = AzimuthalEquidistantMapper(c_lat, c_lon)
+        proj = mapper.project(t_lat, t_lon)
+        st.write("**Projected Planar Coordinates & Azimuth:**", proj)
+
 
     col1, col2 = st.columns(2)
     col1.metric(label="Predicted Class", value=f"Class {cls_pred}")
