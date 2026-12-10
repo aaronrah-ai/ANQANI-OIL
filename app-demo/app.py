@@ -31,6 +31,31 @@ try:
 except ModuleNotFoundError:
     from phi_harmonic_perceptron import PhiHarmonicPerceptron
 
+import os
+import sys
+import math
+import streamlit as st
+
+# Ensure both the current directory and parent root directory are searchable
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PARENT_DIR = os.path.dirname(CURRENT_DIR)
+for path in (CURRENT_DIR, PARENT_DIR):
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+# Replace 'geoscience' with your actual folder name if different
+try:
+    from geoscience_and_drilling.grinding_taylor_solver import GrindingTaylorSolver
+except ImportError:
+    from grinding_taylor_solver import GrindingTaylorSolver
+
+try:
+    from geoscience_and_drilling.azimuthal_equidistant_mapper import AzimuthalEquidistantMapper
+except ImportError:
+    try:
+        from azimuthal_equidistant_mapper import AzimuthalEquidistantMapper
+    except ImportError:
+        AzimuthalEquidistantMapper = None
 
 st.set_page_config(page_title="Kitana Discrete ML Engine", layout="centered")
 st.title("Kitana: Discrete Geometric ML Engine")
