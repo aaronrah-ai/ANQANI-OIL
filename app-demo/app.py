@@ -233,7 +233,21 @@ with tab_geo:
         t_lon = st.number_input("Target Pocket Longitude (°)", value=-61.40, format="%.4f")
 
         mapper = AzimuthalEquidistantMapper(c_lat, c_lon)
-        proj = mapper.project(t_lat, t_lon)
+                mapper = AzimuthalEquidistantMapper(c_lat, c_lon)
+        
+        # Automatically find the projection method inside AzimuthalEquidistantMapper
+        proj = None
+        for method_name in ("project", "forward", "latlon_to_xy", "to_planar", "transform", "compute"):
+            if hasattr(mapper, method_name):
+                proj = getattr(mapper, method_name)(t_lat, t_lon)
+                break
+        
+        if proj is not None:
+            st.write("**Projected Planar Coordinates & Azimuth:**", proj)
+        else:
+            available = [m for m in dir(mapper) if not m.startswith("_")]
+            st.warning(f"Available mapper methods: {available}")
+
         st.write("**Projected Planar Coordinates & Azimuth:**", proj)
 
 
