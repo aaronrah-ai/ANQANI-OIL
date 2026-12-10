@@ -32,16 +32,40 @@ except ModuleNotFoundError:
     from phi_harmonic_perceptron import PhiHarmonicPerceptron
 
 import os
-import sys
-import math
+import importlib.util
 import streamlit as st
 
-# Ensure both the current directory and parent root directory are searchable
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-PARENT_DIR = os.path.dirname(CURRENT_DIR)
-for path in (CURRENT_DIR, PARENT_DIR):
-    if path not in sys.path:
-        sys.path.insert(0, path)
+REPO_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "..")) if os.path.basename(CURRENT_DIR) == "app-demo" else CURRENT_DIR
+
+def load_class_from_repo(class_name):
+    """Scans the entire deployed branch for a .py file defining class_name."""
+    for root, _, files in os.walk(REPO_ROOT):
+        if ".git" in root or "__pycache__" in root:
+            continue
+        for filename in files:
+            if filename.endswith(".py") and filename != "app.py":
+                filepath = os.path.join(root, filename)
+                try:
+                    with open(filepath, "r", encoding="utf-8") as f:
+                        if f"class {class_name}" not in f.read():
+                            continue
+                    module_name = os.path.splitext(filename)[0]
+                    spec = importlib.util.spec_from_file_location(module_name, filepath)
+                    module = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(module)
+                    return getattr(module, class_name)
+                except Exception:
+                    continue
+    return None
+
+GrindingTaylorSolver = load_class_from_repo("GrindingTaylorSolver")
+AzimuthalEquidistantMapper = load_class_from_repo("AzimuthalEquidistantMapper")
+
+if GrindingTaylorSolver is None:
+    st.error(f"Could not find GrindingTaylorSolver. Root contents: {os.listdir(REPO_ROOT)}")
+    st.stop()
+
 
 # Replace 'geoscience' with your actual folder name if different
 try:
