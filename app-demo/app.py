@@ -102,7 +102,7 @@ with tab2:
     depths_train = [1, 2, 3, 4, 5, 7, 8]
     azimuths_train = [346.0, 351.0, 356.0, 1.0, 6.0, 16.0, 21.0]
 
-    az_model = AzimuthLadderRegressor(max_level=3)
+    az_model = AzimuthLadderRegressor(max_degree=3)
     az_model.fit(depths_train, azimuths_train)
     pred_az = az_model.predict_azimuth([depth_in])[0]
 
@@ -169,6 +169,7 @@ with tab6:
     prob = perceptron.predict_proba([[freq_ratio, amp_ratio]])[0]
     cls_pred = perceptron.predict([[freq_ratio, amp_ratio]])[0]
 
+# --- TAB 7: GEOSCIENCE AND DRILLING ---
 with tab_geo:
     st.header("Azimuthal Equidistant Mapper & Grinding Taylor Solver")
     st.write("Model planar wellbore trajectory, target azimuth, and decelerating drill-bit grinding speed toward a reservoir pocket.")
