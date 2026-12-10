@@ -67,22 +67,6 @@ if GrindingTaylorSolver is None:
     st.stop()
 
 
-# Replace 'geoscience' with your actual folder name if different
-try:
-    from geoscience_and_drilling.grinding_taylor_solver import GrindingTaylorSolver
-except ImportError:
-    from grinding_taylor_solver import GrindingTaylorSolver
-
-try:
-    from geoscience_and_drilling.azimuthal_equidistant_mapper import AzimuthalEquidistantMapper
-except ImportError:
-    try:
-        from azimuthal_equidistant_mapper import AzimuthalEquidistantMapper
-    except ImportError:
-        AzimuthalEquidistantMapper = None
-
-st.set_page_config(page_title="Kitana Discrete ML Engine", layout="centered")
-st.title("Kitana: Discrete Geometric ML Engine")
 st.write("Interactive browser demo powered by discrete summation ladders, Golden Ratio (φ) harmonics, and factorial containers.")
 
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
