@@ -75,7 +75,7 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab_geo = st.tabs([
     "Factorial Classifier",
     "Discrete Log",
     "Discrete Antilog",
-    "φ-Harmonic Perceptron"
+    "φ-Harmonic Perceptron",
     "Geoscience and Grinding Taylor"
 ])
 
