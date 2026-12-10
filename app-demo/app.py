@@ -66,7 +66,8 @@ if GrindingTaylorSolver is None:
     st.error(f"Could not find GrindingTaylorSolver. Root contents: {os.listdir(REPO_ROOT)}")
     st.stop()
 
-
+st.title("ANQANI-OIL")
+st.caption("Geoscience, Directional Drilling and Discrete Computational Engine")
 st.write("Interactive browser demo powered by discrete summation ladders, Golden Ratio (φ) harmonics, and factorial containers.")
 
 tab1, tab2, tab3, tab4, tab5, tab6, tab_geo = st.tabs([
