@@ -10,7 +10,7 @@ class AzimuthLadderRegressor:
     Splits azimuth angles into North (cos) and East (sin) vector components
     to avoid 0/360-degree wrap-around errors.
     """
-    def __init__(self, max_level=3, regularization="1e-6"):
+    def __init__(self, max_level=3, regularization=1e-6):
         reg = 1e-6 if regularizationis None else float (regularization)
         self.north_model = DiscreteLadderRegressor(max_level=max_level, regularization=regularization)
         self.east_model = DiscreteLadderRegressor(max_level=max_level, regularization=regularization)
