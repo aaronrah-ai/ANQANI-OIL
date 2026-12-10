@@ -170,7 +170,7 @@ with tab6:
     cls_pred = perceptron.predict([[freq_ratio, amp_ratio]])[0]
 
 # --- TAB 7: GEOSCIENCE AND DRILLING ---
-    with tab_geo:
+with tab_geo:
     st.header("Azimuthal Equidistant Mapper & Grinding Taylor Solver")
     st.write("Model planar wellbore trajectory, target azimuth, and decelerating drill-bit grinding speed toward a reservoir pocket.")
 
