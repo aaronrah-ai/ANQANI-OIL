@@ -233,7 +233,7 @@ with tab_geo:
         t_lon = st.number_input("Target Pocket Longitude (°)", value=-61.40, format="%.4f")
 
         mapper = AzimuthalEquidistantMapper(c_lat, c_lon)
-                mapper = AzimuthalEquidistantMapper(c_lat, c_lon)
+        mapper = AzimuthalEquidistantMapper(c_lat, c_lon)
         
         # Automatically find the projection method inside AzimuthalEquidistantMapper
         proj = None
