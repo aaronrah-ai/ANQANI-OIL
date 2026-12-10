@@ -69,7 +69,7 @@ if GrindingTaylorSolver is None:
 
 st.write("Interactive browser demo powered by discrete summation ladders, Golden Ratio (φ) harmonics, and factorial containers.")
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab_geo = st.tabs([
     "Ladder Regressor",
     "Azimuth Predictor",
     "Factorial Classifier",
