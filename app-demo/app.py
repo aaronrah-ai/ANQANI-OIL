@@ -61,6 +61,7 @@ def load_class_from_repo(class_name):
 
 GrindingTaylorSolver = load_class_from_repo("GrindingTaylorSolver")
 AzimuthalEquidistantMapper = load_class_from_repo("AzimuthalEquidistantMapper")
+PaleoWellboreAEQD = load_class_from_repo("PaleoWellboreAEQD")
 
 if GrindingTaylorSolver is None:
     st.error(f"Could not find GrindingTaylorSolver. Root contents: {os.listdir(REPO_ROOT)}")
@@ -251,6 +252,90 @@ with tab_geo:
 
         st.write("**Projected Planar Coordinates & Azimuth:**", proj)
 
+        # --- APPENDED SECTION: PALEO SOURCE AGE VS. MODERN WELLBORE AZIMUTH ---
+    if PaleoWellboreAEQD is not None:
+        st.divider()
+        st.subheader("Geological Age & Source Location vs. Modern Wellbore Azimuth (AEQD)")
+        st.write("Compare ancient hydrocarbon source formation timing and location against the modern concentrated reservoir target on an Azimuthal Equidistant plane centered at the rig.")
+
+        c_rig, c_paleo, c_res = st.columns(3)
+
+        with c_rig:
+            st.markdown("**1. Surface Wellhead (Origin)**")
+            rig_lat = st.number_input("Wellhead Latitude (°)", value=10.2800, format="%.4f", key="aeqd_rig_lat")
+            rig_lon = st.number_input("Wellhead Longitude (°)", value=-61.4600, format="%.4f", key="aeqd_rig_lon")
+
+        with c_paleo:
+            st.markdown("**2. Paleo-Source Formation**")
+            age_ma = st.number_input("Formation Age (Ma)", min_value=1.0, max_value=500.0, value=88.0, step=1.0, key="aeqd_age_ma")
+            paleo_lat = st.number_input("Source Rock Latitude (°)", value=10.2200, format="%.4f", key="aeqd_paleo_lat")
+            paleo_lon = st.number_input("Source Rock Longitude (°)", value=-61.5100, format="%.4f", key="aeqd_paleo_lon")
+
+        with c_res:
+            st.markdown("**3. Modern Reservoir Target**")
+            res_depth = st.number_input("Target Pay-Zone Depth (m)", min_value=100.0, max_value=10000.0, value=2850.0, step=50.0, key="aeqd_res_depth")
+            res_lat = st.number_input("Reservoir Center Latitude (°)", value=10.3350, format="%.4f", key="aeqd_res_lat")
+            res_lon = st.number_input("Reservoir Center Longitude (°)", value=-61.4150, format="%.4f", key="aeqd_res_lon")
+
+        aeqd = PaleoWellboreAEQD(rig_lat, rig_lon)
+        comp = aeqd.compare_paleo_vs_reservoir(paleo_lat, paleo_lon, age_ma, res_lat, res_lon, res_depth)
+
+        p_info = comp["paleo_source"]
+        r_info = comp["modern_reservoir"]
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Modern Drilling Azimuth", f"{r_info['azimuth_deg']:.2f}°", f"{r_info['distance_m']:.0f} m planar")
+        k2.metric("Paleo-Source Bearing", f"{p_info['azimuth_deg']:.2f}°", f"{comp['geological_age_ma']:.0f} Ma")
+        k3.metric("Migration Azimuth", f"{comp['migration_azimuth_deg']:.2f}°", f"{comp['migration_distance_m']:.0f} m shift")
+        k4.metric("Azimuthal Offset", f"{comp['angular_offset_deg']:.2f}°", f"{comp['migration_rate_m_per_ma']:.1f} m/Ma")
+
+        try:
+            import matplotlib.pyplot as plt
+
+            fig = plt.figure(figsize=(6.5, 6.5))
+            ax = fig.add_subplot(111, projection="polar")
+            ax.set_theta_zero_location("N")
+            ax.set_theta_direction(-1)
+
+            ax.scatter([0], [0], color="black", s=90, zorder=5, label="Wellhead Origin (0 m)")
+
+            p_theta = math.radians(p_info["azimuth_deg"])
+            ax.scatter([p_theta], [p_info["distance_m"]], color="#d97706", s=110, marker="s", zorder=5,
+                       label=f"Paleo Source ({age_ma:.0f} Ma | {p_info['azimuth_deg']:.1f}°)")
+            ax.plot([0, p_theta], [0, p_info["distance_m"]], linestyle="--", color="#d97706", alpha=0.7)
+
+            r_theta = math.radians(r_info["azimuth_deg"])
+            ax.scatter([r_theta], [r_info["distance_m"]], color="#059669", s=130, marker="*", zorder=6,
+                       label=f"Modern Reservoir Target ({r_info['azimuth_deg']:.1f}°)")
+            ax.plot([0, r_theta], [0, r_info["distance_m"]], linewidth=2.2, color="#059669",
+                    label="Modern Wellbore Azimuth")
+
+            ax.plot([p_theta, r_theta], [p_info["distance_m"], r_info["distance_m"]],
+                    linestyle=":", linewidth=1.8, color="#2563eb",
+                    label=f"Historical Migration ({comp['migration_azimuth_deg']:.1f}°)")
+
+            ax.set_title("Azimuthal Equidistant (AEQD) Map: Paleo Source vs. Modern Target", pad=20)
+            ax.legend(loc="upper right", bbox_to_anchor=(1.32, 1.12), fontsize=8.5)
+            st.pyplot(fig)
+        except ImportError:
+            st.info("Tip: Add `matplotlib` to requirements.txt to render the interactive polar AEQD compass chart.")
+
+        _v0 = locals().get("v0", 160.0)
+        _a0 = locals().get("a0", 12.0)
+        _j0 = locals().get("j0", 0.2)
+        _t_total = locals().get("total_time", 10.0)
+        _steps = locals().get("steps", 5)
+
+        st.markdown("**Linked Grinding Taylor Trajectory to Projected Reservoir Target**")
+        linked_drill = GrindingTaylorSolver(0.0, 0.0, r_info["east_m"], r_info["north_m"])
+        linked_run = linked_drill.simulate_approach(
+            initial_speed_v0=_v0,
+            braking_a0=_a0,
+            jerk_j0=_j0,
+            total_time=_t_total,
+            steps=_steps
+        )
+        st.dataframe(linked_run, use_container_width=True)
 
     col1, col2 = st.columns(2)
     col1.metric(label="Predicted Class", value=f"Class {cls_pred}")
