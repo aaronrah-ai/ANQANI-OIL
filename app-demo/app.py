@@ -368,7 +368,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
 
     with k1:
         st.subheader("Pythagorean-Golden Ratio Regressor")
-        leg_a = st.number_input("Base Scale (x):", min_value=0.1, value=2.0, step=0.25, key="k1_x")
+        base_x = st.number_input("Base Scale (x):", min_value=0.1, value=2.0, step=0.25, key="k1_x")
         if PythPhiReg:
             import inspect
             X_p = [1.0, 2.0, 3.0, 4.0, 5.0]
@@ -378,7 +378,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
             pm = PythPhiReg(**p_kw)
             pm.fit(X_p, y_p)
             c1, c2 = st.columns(2)
-            c1.metric("Predicted Hypotenuse", f"{pm.predict([(leg_a, leg_b)])[0]:.5f}")
+            c1.metric("Predicted Hypotenuse", f"{pm.predict([(base_x)])[0]:.5f}")
             c2.metric("R² Score", f"{pm.score(X_p, y_p):.6f}")
 
 
