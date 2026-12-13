@@ -69,6 +69,29 @@ section = st.sidebar.radio(
         "5. φ-Waves & Drivetrains",
     ],
 )
+@st.cache_resource
+def train_wave_models(_ac_cls, _rf_cls, _dr_cls, _fl_cls):
+    import inspect
+    def init_safe(cls, rate, steps, **extra):
+        sig = inspect.signature(cls.__init__).parameters
+        kw = {k: v for k, v in extra.items() if k in sig}
+        if "learning_rate" in sig: kw["learning_rate"] = rate
+        elif "lr" in sig: kw["lr"] = rate
+        if "epochs" in sig: kw["epochs"] = steps
+        return cls(**kw)
+    t_data = [i * 0.25 for i in range(25)]
+    y_wave = [2.4 + 3.5 * math.cos(t) + 1.2 * math.cos(1.6180339887 * t) for t in t_data]
+    m_ac = init_safe(_ac_cls, 0.01, 1200).fit(t_data, y_wave) if _ac_cls else None
+    x_power = [(12.0, 950.0), (12.0, 1000.0), (12.0, 1050.0), (24.0, 980.0), (24.0, 1000.0), (24.0, 1020.0)]
+    y_power = [18.5, 48.0, 19.2, 75.0, 192.0, 78.0]
+    m_rf = init_safe(_rf_cls, 0.005, 1200).fit(x_power, y_power) if _rf_cls else None
+    x_drive = [(1500, 1), (2500, 2), (3000, 3), (3500, 4), (4000, 5), (4500, 5)]
+    y_drive = [85.0, 130.0, 165.0, 195.0, 225.0, 255.0]
+    m_dr = init_safe(_dr_cls, 0.01, 1200).fit(x_drive, y_drive) if _dr_cls else None
+    x_fib = [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 5.0), (5.0, 6.0)]
+    y_fib = [5.1, 8.9, 13.5, 19.2, 26.8]
+    m_fl = init_safe(_fl_cls, 0.005, 1200).fit(x_fib, y_fib) if _fl_cls else None
+    return (m_ac, t_data, y_wave), (m_rf, x_power, y_power), (m_dr, x_drive, y_drive), (m_fl, x_fib, y_fib)
 # ==============================================================================
 # SECTION 1: CORE DISCRETE MATH (TABS 1–6)
 # ==============================================================================
