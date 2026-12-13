@@ -82,7 +82,10 @@ def train_wave_models(_ac_cls, _rf_cls, _dr_cls, _fl_cls):
     t_data = [i * 0.25 for i in range(25)]
     y_wave = [2.4 + 3.5 * math.cos(t) + 1.2 * math.cos(1.6180339887 * t) for t in t_data]
     m_ac = init_safe(_ac_cls, 0.01, 1200).fit(t_data, y_wave) if _ac_cls else None
-    x_power = [(12.0, 950.0), (12.0, 1000.0), (12.0, 1050.0), (24.0, 980.0), (24.0, 1000.0), (24.0, 1020.0)]
+    x_power =  x_power = [
+     (12.0, 5.0, 950.0), (12.0, 5.0, 1000.0), (12.0, 5.0, 1050.0),
+     (24.0, 10.0, 980.0), (24.0, 10.0, 1000.0), (24.0, 10.0, 1020.0),
+ ]
     y_power = [18.5, 48.0, 19.2, 75.0, 192.0, 78.0]
     m_rf = init_safe(_rf_cls, 0.005, 1200).fit(x_power, y_power) if _rf_cls else None
     x_drive = [(1500, 1), (2500, 2), (3000, 3), (3500, 4), (4000, 5), (4500, 5)]
@@ -421,14 +424,16 @@ elif section == "5. φ-Waves & Drivetrains":
             c1.metric(f"Predicted Amplitude at t={t_step}", f"{ac_m.predict([t_step])[0]:.4f}")
             c2.metric("R² Score", f"{ac_m.score(t_tr, y_tr):.6f}")
 
-    with w2:
-        st.subheader("DC Feedback, AC RMS & RF Resonance Regressor")
-        v_in = st.number_input("Input Voltage (V):", value=12.0, step=1.0, key="w2_v")
-        f_hz = st.number_input("Carrier Frequency (Hz):", value=1000.0, step=50.0, key="w2_f")
-        if rf_m:
-            c1, c2 = st.columns(2)
-            c1.metric("Predicted Circuit Power (W)", f"{rf_m.predict([(v_in, f_hz)])[0]:.4f}")
-            c2.metric("R² Score", f"{rf_m.score(X_rf, y_rf):.6f}")
+     with w2:
+     st.subheader("DC Feedback, AC RMS & RF Resonance Regressor")
+     c_in1, c_in2, c_in3 = st.columns(3)
+     v_dc = c_in1.number_input("DC Voltage (V):", value=12.0, step=1.0, key="w2_vdc")
+     v_ac = c_in2.number_input("AC Voltage (V):", value=5.0, step=1.0, key="w2_vac")
+     f_hz = c_in3.number_input("Carrier Frequency (Hz):", value=1000.0, step=50.0, key="w2_f")
+     if rf_m:
+         c1, c2 = st.columns(2)
+         c1.metric("Predicted Circuit Power (W)", f"{rf_m.predict([(v_dc, v_ac, f_hz)])[0]:.4f}")
+         c2.metric("R² Score", f"{rf_m.score(X_rf, y_rf):.6f}")
 
     with w3:
         st.subheader("Drivetrain & Cubic Aerodynamic Drag Regressor")
