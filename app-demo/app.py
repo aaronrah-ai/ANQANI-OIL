@@ -424,7 +424,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
             y_b = [1.0, 2.0, 3.0, 4.0, 5.0]
             b_params = inspect.signature(BinetEstimator.__init__).parameters
             b_kw = {k: v for k, v in [("learning_rate", 0.005), ("lr", 0.005), ("epochs", 1500)] if k in b_params}
-            bm = BinetEstimator(**b_kw)fit(X_b, y_b)
+            bm = BinetEstimator(**b_kw).fit(X_b, y_b)
             c1, c2 = st.columns(2)
             c1.metric(f"Binet Exact F({bin_n})", f"{bm.binet_fn(bin_n):.0f}")
             pred_b = bm.predict([(vol_v, bin_n)])
