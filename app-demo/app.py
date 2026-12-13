@@ -80,19 +80,21 @@ if section == "1. Core Discrete Math (Tabs 1–6)":
         "φ-Perceptron",
     ])
 
-    with t1:
+       with t1:
         st.subheader("Discrete Ladder Model")
         lvl = st.slider("Ladder Depth (n)", 2, 5, 3, key="s1_lvl")
         val_x = st.number_input("Query Value (x):", value=6.0, step=0.5, key="s1_x")
         if LadderReg:
-            reg = LadderReg(max_level=lvl).fit([1, 2, 3, 4, 5, 7, 8], [3, 14, 45, 112, 235, 735, 1152])
+            reg = LadderReg(max_level=lvl)
+            reg.fit([1, 2, 3, 4, 5, 7, 8], [3, 14, 45, 112, 235, 735, 1152])
             st.metric("Predicted Value", f"{reg.predict([val_x])[0]:.4f}")
 
     with t2:
         st.subheader("Circular Azimuth Model")
         st_depth = st.number_input("Station Depth:", value=6.0, step=0.5, key="s1_depth")
         if AzimuthReg:
-            az_reg = AzimuthReg(max_level=3).fit([1, 2, 3, 4, 5, 7, 8], [346.0, 351.0, 356.0, 1.0, 6.0, 16.0, 21.0])
+            az_reg = AzimuthReg(max_level=3)
+            az_reg.fit([1, 2, 3, 4, 5, 7, 8], [346.0, 351.0, 356.0, 1.0, 6.0, 16.0, 21.0])
             st.metric("Bearing Angle", f"{az_reg.predict_azimuth([st_depth])[0]:.2f} °")
 
     with t3:
@@ -100,11 +102,12 @@ if section == "1. Core Discrete Math (Tabs 1–6)":
         dim_k = st.slider("Container Order (n!)", 3, 12, 8, key="s1_dim")
         q_pt = st.number_input("Sample Point:", value=2.02, step=0.1, key="s1_cls")
         if FactorialClf:
-            f_clf = FactorialClf(max_dimension=dim_k).fit(
+            f_clf = FactorialClf(max_dimension=dim_k)
+            f_clf.fit(
                 [1.1, 1.5, 1.9, 6.8, 7.2, 7.7],
                 ["Low_State", "Low_State", "Low_State", "High_State", "High_State", "High_State"],
             )
-            st.metric("Assigned State", f_clf.predict([q_pt])[0])
+            st.metric("Assigned State", f"{f_clf.predict([q_pt])[0]}")
 
     with t4:
         st.subheader("Discrete Log Layer Solver")
@@ -131,12 +134,12 @@ if section == "1. Core Discrete Math (Tabs 1–6)":
         f_in = st.number_input("Frequency Input:", value=1.618, step=0.05, key="s1_freq")
         a_in = st.number_input("Amplitude Input:", value=2.016, step=0.05, key="s1_amp")
         if PhiPerceptron:
-            p_net = PhiPerceptron(learning_rate=0.08, epochs=200).fit(
-                [[0.5, 1.118], [0.6, 1.250], [1.618, 2.016], [2.0, 2.618]], [0, 0, 1, 1]
-            )
+            p_net = PhiPerceptron(learning_rate=0.08, epochs=200)
+            p_net.fit([[0.5, 1.118], [0.6, 1.250], [1.618, 2.016], [2.0, 2.618]], [0, 0, 1, 1])
             c1, c2 = st.columns(2)
             c1.metric("Predicted Class", f"Class {p_net.predict([[f_in, a_in]])[0]}")
             c2.metric("Activation Score", f"{p_net.predict_proba([[f_in, a_in]])[0]:.4f}")
+
 
 # ==============================================================================
 # SECTION 2: GEOSCIENCE & DRILLING
