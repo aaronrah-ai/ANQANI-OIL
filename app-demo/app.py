@@ -401,7 +401,11 @@ def train_wave_models(_ac_cls, _rf_cls, _dr_cls, _fl_cls):
     y_fib = [5.1, 8.9, 13.5, 19.2, 26.8]
     m_fl = init_safe(_fl_cls, 0.005, 1200).fit(x_fib, y_fib) if _fl_cls else None
     return (m_ac, t_data, y_wave), (m_rf, x_power, y_power), (m_dr, x_drive, y_drive), (m_fl, x_fib, y_fib)
-
+    
+elif section == "5. φ-Waves & Drivetrains":
+    (ac_m, t_tr, y_tr), (rf_m, X_rf, y_rf), (dr_m, X_dr, y_dr), (fl_m, X_fl, y_fl) = train_wave_models(
+        AcousticLearner, RfPowerReg, DriveReg, FibLogReg
+    )
     w1, w2, w3, w4 = st.tabs([
         "φ-Acoustic Wave (P.29)",
         "DC/AC RF Power (P.30)",
