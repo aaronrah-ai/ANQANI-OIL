@@ -322,17 +322,22 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
         "Binet Log-Volume (P.130)",
     ])
 
-    with k1:
+       with k1:
         st.subheader("Pythagorean-Golden Ratio Regressor")
         leg_a = st.number_input("Base Leg (a):", min_value=0.1, value=2.0, step=0.25, key="k1_a")
         leg_b = st.number_input("Height Leg (b):", min_value=0.1, value=0.5, step=0.25, key="k1_b")
         if PythPhiReg:
+            import inspect
             X_p = [(1.0, 0.25), (2.0, 0.5), (3.0, 0.75), (4.0, 1.0), (5.0, 1.25)]
             y_p = [2.06155, 4.12311, 6.18466, 8.24621, 10.30776]
-            pm = PythPhiReg(learning_rate=0.01, epochs=1200).fit(X_p, y_p)
+            p_params = inspect.signature(PythPhiReg.__init__).parameters
+            p_kw = {k: v for k, v in [("learning_rate", 0.01), ("lr", 0.01), ("epochs", 1200)] if k in p_params}
+            pm = PythPhiReg(**p_kw)
+            pm.fit(X_p, y_p)
             c1, c2 = st.columns(2)
             c1.metric("Predicted Hypotenuse", f"{pm.predict([(leg_a, leg_b)])[0]:.5f}")
             c2.metric("R² Score", f"{pm.score(X_p, y_p):.6f}")
+
 
     with k2:
         st.subheader("Kepler Triangle Identity Classifier (1 + φ = φ²)")
