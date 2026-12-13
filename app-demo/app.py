@@ -80,7 +80,7 @@ if section == "1. Core Discrete Math (Tabs 1–6)":
         "φ-Perceptron",
     ])
 
-       with t1:
+    with t1:
         st.subheader("Discrete Ladder Model")
         lvl = st.slider("Ladder Depth (n)", 2, 5, 3, key="s1_lvl")
         val_x = st.number_input("Query Value (x):", value=6.0, step=0.5, key="s1_x")
