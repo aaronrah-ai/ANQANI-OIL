@@ -419,12 +419,16 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
         bin_n = st.slider("Fibonacci Index (n):", 1, 25, 10, key="k4_n")
         vol_v = st.number_input("Volume Input (V):", min_value=1.0, value=1000.0, step=100.0, key="k4_v")
         if BinetEstimator:
-            # Must be (x=volume, n=fib_index) so n stays <= 15
+            import inspect
             X_b = [(10.0, 5), (100.0, 8), (1000.0, 10), (10000.0, 12), (100000.0, 15)]
             y_b = [1.0, 2.0, 3.0, 4.0, 5.0]
-            bm = BinetEstimator(learning_rate=0.005, epochs=1500).fit(X_b, y_b)
+            b_params = inspect.signature(BinetEstimator.__init__).parameters
+            b_kw = {k: v for k, v in [("learning_rate", 0.005), ("lr", 0.005), ("epochs", 1500)] if k in b_params}
+            bm = BinetEstimator(**b_kw)fit(X_b, y_b)
             c1, c2 = st.columns(2)
             c1.metric(f"Binet Exact F({bin_n})", f"{bm.binet_fn(bin_n):.0f}")
+            pred_b = bm.predict([(vol_v, bin_n)])
+            val_b = pred_b[0] if isinstance(pred_b, list) else pred_b
             c2.metric("Combined Log-Volume Estimate", f"{bm.predict([(vol_v, bin_n)])[0]:.2f}")
 
 # ==============================================================================
