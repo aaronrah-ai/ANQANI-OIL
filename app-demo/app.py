@@ -322,7 +322,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
         "Binet Log-Volume (P.130)",
     ])
 
-       with k1:
+    with k1:
         st.subheader("Pythagorean-Golden Ratio Regressor")
         leg_a = st.number_input("Base Leg (a):", min_value=0.1, value=2.0, step=0.25, key="k1_a")
         leg_b = st.number_input("Height Leg (b):", min_value=0.1, value=0.5, step=0.25, key="k1_b")
