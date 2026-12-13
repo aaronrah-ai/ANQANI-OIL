@@ -383,13 +383,15 @@ elif section == "5. φ-Waves & Drivetrains":
 
     def build_model(cls, lr_val, epochs_val, **kwargs):
         params = inspect.signature(cls.__init__).parameters
+        filtered = {k: v for k, v in kwargs.items() if k in params}
         if "learning_rate" in params:
-            kwargs["learning_rate"] = lr_val
+            filtered["learning_rate"] = lr_val
         elif "lr" in params:
-            kwargs["lr"] = lr_val
+            filtered["lr"] = lr_val
         if "epochs" in params:
-            kwargs["epochs"] = epochs_val
-        return cls(**kwargs)
+            filtered["epochs"] = epochs_val
+        return cls(**filtered)
+
 
     w1, w2, w3, w4 = st.tabs([
         "φ-Acoustic Wave (P.29)",
