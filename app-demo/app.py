@@ -422,7 +422,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
             # Must be (x=volume, n=fib_index) so n stays <= 15
             X_b = [(10.0, 5), (100.0, 8), (1000.0, 10), (10000.0, 12), (100000.0, 15)]
             y_b = [1.0, 2.0, 3.0, 4.0, 5.0]
-            bm = BinetEstimator(lr=0.005, epochs=1500).fit(X_b, y_b)
+            bm = BinetEstimator(learning_rate=0.005, epochs=1500).fit(X_b, y_b)
             c1, c2 = st.columns(2)
             c1.metric(f"Binet Exact F({bin_n})", f"{bm.binet_fn(bin_n):.0f}")
             c2.metric("Combined Log-Volume Estimate", f"{bm.predict([(vol_v, bin_n)])[0]:.2f}")
