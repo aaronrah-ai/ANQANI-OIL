@@ -414,30 +414,18 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
             c1.metric(f"Forecast at t={step_t:.0f}", f"{pf.predict([step_t])[0]:.2f}")
             c2.metric("R² Score", f"{r2_val:.6f}")
 
-    with k4:
+        with k4:
         st.subheader("Binet Closed-Form & Log-Volume Estimator")
         bin_n = st.slider("Fibonacci Index (n):", 1, 25, 10, key="k4_n")
         vol_v = st.number_input("Volume Input (V):", min_value=1.0, value=1000.0, step=100.0, key="k4_v")
         if BinetEstimator:
-            import inspect
-            b_params = inspect.signature(BinetEstimator.__init__).parameters
-            b_kw = {k: v for k, v in [("learning_rate", 0.005), ("lr", 0.005), ("epochs", 1500)] if k in b_params}
-            bm = BinetEstimator(**b_kw)
-            X_b = [(5, 10.0), (8, 100.0), (10, 1000.0), (12, 10000.0), (15, 100000.0)]
-            y_b = [10.0, 42.0, 165.0, 576.0, 3050.0]
-            try:
-                bm.fit(X_b, y_b)
-                est_val = bm.predict([(bin_n, vol_v)])[0]
-            except TypeError:
-                X_b1 = [5, 8, 10, 12, 15]
-                bm.fit(X_b1, y_b)
-                est_val = bm.predict([bin_n])[0]
-            phi = (1.0 + math.sqrt(5.0)) / 2.0
-            psi = (1.0 - math.sqrt(5.0)) / 2.0
-            exact_fn = (phi**bin_n - psi**bin_n) / math.sqrt(5.0)
+            # Must be (x=volume, n=fib_index) so n stays <= 15
+            X_b = [(10.0, 5), (100.0, 8), (1000.0, 10), (10000.0, 12), (100000.0, 15)]
+            y_b = [1.0, 2.0, 3.0, 4.0, 5.0]
+            bm = BinetEstimator(lr=0.005, epochs=1500).fit(X_b, y_b)
             c1, c2 = st.columns(2)
-            c1.metric(f"Binet Exact F({bin_n})", f"{exact_fn:.0f}")
-            c2.metric("Combined Log-Volume Estimate", f"{est_val:.2f}")
+            c1.metric(f"Binet Exact F({bin_n})", f"{bm.binet_fn(bin_n):.0f}")
+            c2.metric("Combined Log-Volume Estimate", f"{bm.predict([(vol_v, bin_n)])[0]:.2f}")
 
 # ==============================================================================
 # SECTION 5: φ-WAVES & DRIVETRAINS
