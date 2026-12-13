@@ -324,7 +324,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
         if PythPhiReg:
             X_p = [(1.0, 0.25), (2.0, 0.5), (3.0, 0.75), (4.0, 1.0), (5.0, 1.25)]
             y_p = [2.06155, 4.12311, 6.18466, 8.24621, 10.30776]
-            pm = PythPhiReg(lr=0.01, epochs=1200).fit(X_p, y_p)
+            pm = PythPhiReg(learning_rate=0.01, epochs=1200).fit(X_p, y_p)
             c1, c2 = st.columns(2)
             c1.metric("Predicted Hypotenuse", f"{pm.predict([(leg_a, leg_b)])[0]:.5f}")
             c2.metric("R² Score", f"{pm.score(X_p, y_p):.6f}")
@@ -369,6 +369,18 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
 # SECTION 5: φ-WAVES & DRIVETRAINS
 # ==============================================================================
 elif section == "5. φ-Waves & Drivetrains":
+    import inspect
+
+    def build_model(cls, lr_val, epochs_val, **kwargs):
+        params = inspect.signature(cls.__init__).parameters
+        if "learning_rate" in params:
+            kwargs["learning_rate"] = lr_val
+        elif "lr" in params:
+            kwargs["lr"] = lr_val
+        if "epochs" in params:
+            kwargs["epochs"] = epochs_val
+        return cls(**kwargs)
+
     w1, w2, w3, w4 = st.tabs([
         "φ-Acoustic Wave (P.29)",
         "DC/AC RF Power (P.30)",
@@ -382,7 +394,7 @@ elif section == "5. φ-Waves & Drivetrains":
         if AcousticLearner:
             t_tr = [i * 0.25 for i in range(25)]
             y_tr = [2.4 + 3.5 * math.cos(t) + 1.2 * math.cos(1.6180339887 * t) for t in t_tr]
-            ac_m = AcousticLearner(lr=0.05, epochs=1500).fit(t_tr, y_tr)
+            ac_m = build_model(AcousticLearner, 0.05, 1500).fit(t_tr, y_tr)
             c1, c2 = st.columns(2)
             c1.metric(f"Predicted Amplitude at t={t_step}", f"{ac_m.predict([t_step])[0]:.4f}")
             c2.metric("R² Score", f"{ac_m.score(t_tr, y_tr):.6f}")
@@ -394,7 +406,7 @@ elif section == "5. φ-Waves & Drivetrains":
         if RfPowerReg:
             X_rf = [(12.0, 950.0), (12.0, 1000.0), (12.0, 1050.0), (24.0, 980.0), (24.0, 1000.0), (24.0, 1020.0)]
             y_rf = [18.5, 48.0, 19.2, 75.0, 192.0, 78.0]
-            rf_m = RfPowerReg(f_res=1000.0, lr=0.005, epochs=2500).fit(X_rf, y_rf)
+            rf_m = build_model(RfPowerReg, 0.005, 2500, f_res=1000.0).fit(X_rf, y_rf)
             c1, c2 = st.columns(2)
             c1.metric("Predicted Circuit Power (W)", f"{rf_m.predict([(v_in, f_hz)])[0]:.4f}")
             c2.metric("R² Score", f"{rf_m.score(X_rf, y_rf):.6f}")
@@ -406,7 +418,7 @@ elif section == "5. φ-Waves & Drivetrains":
         if DriveReg:
             X_dr = [(1500, 1), (2500, 2), (3000, 3), (3500, 4), (4000, 5), (4500, 5)]
             y_dr = [85.0, 130.0, 165.0, 195.0, 225.0, 255.0]
-            dr_m = DriveReg(lr=0.01, epochs=2000).fit(X_dr, y_dr)
+            dr_m = build_model(DriveReg, 0.01, 2000).fit(X_dr, y_dr)
             c1, c2 = st.columns(2)
             c1.metric("Predicted Wheel Force / Power", f"{dr_m.predict([(rpm_val, gear_val)])[0]:.2f}")
             c2.metric("R² Score", f"{dr_m.score(X_dr, y_dr):.6f}")
@@ -418,8 +430,12 @@ elif section == "5. φ-Waves & Drivetrains":
         if FibLogReg:
             X_fl = [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 5.0), (5.0, 6.0)]
             y_fl = [5.1, 8.9, 13.5, 19.2, 26.8]
-            fl_m = FibLogReg(lr=0.005, epochs=1500).fit(X_fl, y_fl)
+            fl_m = build_model(FibLogReg, 0.005, 1500).fit(X_fl, y_fl)
             c1, c2 = st.columns(2)
+            c1.metric("Predicted Hybrid Output", f"{fl_m.predict([(fa, fb)])[0]:.4f}")
+            c2.metric("R² Score", f"{fl_m.score(X_fl, y_fl):.6f}")
+
+
             c1.metric("Predicted Hybrid Output", f"{fl_m.predict([(fa, fb)])[0]:.4f}")
             c2.metric("R² Score", f"{fl_m.score(X_fl, y_fl):.6f}")
 
