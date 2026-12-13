@@ -368,11 +368,10 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
 
     with k1:
         st.subheader("Pythagorean-Golden Ratio Regressor")
-        leg_a = st.number_input("Base Leg (a):", min_value=0.1, value=2.0, step=0.25, key="k1_a")
-        leg_b = st.number_input("Height Leg (b):", min_value=0.1, value=0.5, step=0.25, key="k1_b")
+        leg_a = st.number_input("Base Scale (x):", min_value=0.1, value=2.0, step=0.25, key="k1_x")
         if PythPhiReg:
             import inspect
-            X_p = [(1.0, 0.25), (2.0, 0.5), (3.0, 0.75), (4.0, 1.0), (5.0, 1.25)]
+            X_p = [(1.0, 2.0, 3.0, 4.0, 5.0]
             y_p = [2.06155, 4.12311, 6.18466, 8.24621, 10.30776]
             p_params = inspect.signature(PythPhiReg.__init__).parameters
             p_kw = {k: v for k, v in [("learning_rate", 0.01), ("lr", 0.01), ("epochs", 1200)] if k in p_params}
