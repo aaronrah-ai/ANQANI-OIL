@@ -414,7 +414,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
             c1.metric(f"Forecast at t={step_t:.0f}", f"{pf.predict([step_t])[0]:.2f}")
             c2.metric("R² Score", f"{r2_val:.6f}")
 
-        with k4:
+    with k4:
         st.subheader("Binet Closed-Form & Log-Volume Estimator")
         bin_n = st.slider("Fibonacci Index (n):", 1, 25, 10, key="k4_n")
         vol_v = st.number_input("Volume Input (V):", min_value=1.0, value=1000.0, step=100.0, key="k4_v")
