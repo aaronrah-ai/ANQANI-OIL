@@ -443,15 +443,15 @@ elif section == "5. φ-Waves & Drivetrains":
             c2.metric("R² Score", f"{ac_m.score(t_tr, y_tr):.6f}")
 
      with w2:
-     st.subheader("DC Feedback, AC RMS & RF Resonance Regressor")
-     c_in1, c_in2, c_in3 = st.columns(3)
-     v_dc = c_in1.number_input("DC Voltage (V):", value=12.0, step=1.0, key="w2_vdc")
-     v_ac = c_in2.number_input("AC Voltage (V):", value=5.0, step=1.0, key="w2_vac")
-     f_hz = c_in3.number_input("Carrier Frequency (Hz):", value=1000.0, step=50.0, key="w2_f")
-     if rf_m:
-         c1, c2 = st.columns(2)
-         c1.metric("Predicted Circuit Power (W)", f"{rf_m.predict([(v_dc, v_ac, f_hz)])[0]:.4f}")
-         c2.metric("R² Score", f"{rf_m.score(X_rf, y_rf):.6f}")
+         st.subheader("DC Feedback, AC RMS & RF Resonance Regressor")
+         c_in1, c_in2, c_in3 = st.columns(3)
+         v_dc = c_in1.number_input("DC Voltage (V):", value=12.0, step=1.0, key="w2_vdc")
+         v_ac = c_in2.number_input("AC Voltage (V):", value=5.0, step=1.0, key="w2_vac")
+         f_hz = c_in3.number_input("Carrier Frequency (Hz):", value=1000.0, step=50.0, key="w2_f")
+         if rf_m:
+             c1, c2 = st.columns(2)
+             c1.metric("Predicted Circuit Power (W)", f"{rf_m.predict([(v_dc, v_ac, f_hz)])[0]:.4f}")
+             c2.metric("R² Score", f"{rf_m.score(X_rf, y_rf):.6f}")
 
     with w3:
         st.subheader("Drivetrain & Cubic Aerodynamic Drag Regressor")
