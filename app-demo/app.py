@@ -442,7 +442,7 @@ elif section == "5. φ-Waves & Drivetrains":
             c1.metric(f"Predicted Amplitude at t={t_step}", f"{ac_m.predict([t_step])[0]:.4f}")
             c2.metric("R² Score", f"{ac_m.score(t_tr, y_tr):.6f}")
 
-     with w2:
+    with w2:
          st.subheader("DC Feedback, AC RMS & RF Resonance Regressor")
          c_in1, c_in2, c_in3 = st.columns(3)
          v_dc = c_in1.number_input("DC Voltage (V):", value=12.0, step=1.0, key="w2_vdc")
