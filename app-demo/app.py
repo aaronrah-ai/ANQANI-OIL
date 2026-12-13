@@ -8,12 +8,13 @@ st.set_page_config(page_title="ANQANI-OIL Engine", layout="wide")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.abspath(os.path.join(BASE_DIR, "..")) if os.path.basename(BASE_DIR) == "app-demo" else BASE_DIR
 
+@st.cache_resource
 def fetch_symbol(symbol_name):
     for folder, _, items in os.walk(ROOT_DIR):
-        if ".git" in folder or "__pycache__" in folder:
+        if any(skip in folder for skip in (".git", "__pycache__", "app-demo")):
             continue
         for fname in items:
-            if fname.endswith(".py") and fname != "app.py":
+            if fname.endswith(".py"):
                 full_path = os.path.join(folder, fname)
                 try:
                     with open(full_path, "r", encoding="utf-8") as src:
@@ -27,6 +28,7 @@ def fetch_symbol(symbol_name):
                 except Exception:
                     continue
     return None
+
 
 # Load Core & Geoscience Symbols
 LadderReg = fetch_symbol("DiscreteLadderRegressor")
