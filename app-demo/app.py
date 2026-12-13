@@ -394,7 +394,7 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
             c1.metric("Kepler Resonance Score", f"{kclf.predict_proba([(ka, kc)])[0]:.4f}")
             c2.metric("Classification", "Kepler-Resonant (1)" if kclf.predict([(ka, kc)])[0] == 1 else "Non-Resonant (0)")
 
-        with k3:
+    with k3:
         st.subheader("Fibonacci & Power-Law Population Forecaster")
         step_t = st.number_input("Time Step (t):", min_value=1.0, value=7.0, step=1.0, key="k3_t")
         if PopForecaster:
