@@ -416,10 +416,7 @@ elif section == "5. φ-Waves & Drivetrains":
     with w1:
         st.subheader("Golden-Ratio Acoustic Wave Learner")
         t_step = st.slider("Time Step (t):", 0.0, 6.28, 1.5, 0.1, key="w1_t")
-        if AcousticLearner:
-            t_tr = [i * 0.25 for i in range(25)]
-            y_tr = [2.4 + 3.5 * math.cos(t) + 1.2 * math.cos(1.6180339887 * t) for t in t_tr]
-            ac_m = build_model(AcousticLearner, 0.05, 1500).fit(t_tr, y_tr)
+        if ac_m:
             c1, c2 = st.columns(2)
             c1.metric(f"Predicted Amplitude at t={t_step}", f"{ac_m.predict([t_step])[0]:.4f}")
             c2.metric("R² Score", f"{ac_m.score(t_tr, y_tr):.6f}")
@@ -428,10 +425,7 @@ elif section == "5. φ-Waves & Drivetrains":
         st.subheader("DC Feedback, AC RMS & RF Resonance Regressor")
         v_in = st.number_input("Input Voltage (V):", value=12.0, step=1.0, key="w2_v")
         f_hz = st.number_input("Carrier Frequency (Hz):", value=1000.0, step=50.0, key="w2_f")
-        if RfPowerReg:
-            X_rf = [(12.0, 950.0), (12.0, 1000.0), (12.0, 1050.0), (24.0, 980.0), (24.0, 1000.0), (24.0, 1020.0)]
-            y_rf = [18.5, 48.0, 19.2, 75.0, 192.0, 78.0]
-            rf_m = build_model(RfPowerReg, 0.005, 2500, f_res=1000.0).fit(X_rf, y_rf)
+        if rf_m:
             c1, c2 = st.columns(2)
             c1.metric("Predicted Circuit Power (W)", f"{rf_m.predict([(v_in, f_hz)])[0]:.4f}")
             c2.metric("R² Score", f"{rf_m.score(X_rf, y_rf):.6f}")
@@ -440,10 +434,7 @@ elif section == "5. φ-Waves & Drivetrains":
         st.subheader("Drivetrain & Cubic Aerodynamic Drag Regressor")
         rpm_val = st.number_input("Engine Speed (RPM):", min_value=500.0, value=3200.0, step=100.0, key="w3_rpm")
         gear_val = st.selectbox("Selected Gear:", [1, 2, 3, 4, 5], index=2, key="w3_gear")
-        if DriveReg:
-            X_dr = [(1500, 1), (2500, 2), (3000, 3), (3500, 4), (4000, 5), (4500, 5)]
-            y_dr = [85.0, 130.0, 165.0, 195.0, 225.0, 255.0]
-            dr_m = build_model(DriveReg, 0.01, 2000).fit(X_dr, y_dr)
+        if dr_m:
             c1, c2 = st.columns(2)
             c1.metric("Predicted Wheel Force / Power", f"{dr_m.predict([(rpm_val, gear_val)])[0]:.2f}")
             c2.metric("R² Score", f"{dr_m.score(X_dr, y_dr):.6f}")
@@ -452,13 +443,12 @@ elif section == "5. φ-Waves & Drivetrains":
         st.subheader("Fibonacci-Log Pythagorean Regressor")
         fa = st.number_input("Leg a:", min_value=0.1, value=3.0, step=0.5, key="w4_a")
         fb = st.number_input("Leg b:", min_value=0.1, value=4.0, step=0.5, key="w4_b")
-        if FibLogReg:
-            X_fl = [(1.0, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, 5.0), (5.0, 6.0)]
-            y_fl = [5.1, 8.9, 13.5, 19.2, 26.8]
-            fl_m = build_model(FibLogReg, 0.005, 1500).fit(X_fl, y_fl)
+        if fl_m:
             c1, c2 = st.columns(2)
             c1.metric("Predicted Hybrid Output", f"{fl_m.predict([(fa, fb)])[0]:.4f}")
             c2.metric("R² Score", f"{fl_m.score(X_fl, y_fl):.6f}")
+
+
 
 
             c1.metric("Predicted Hybrid Output", f"{fl_m.predict([(fa, fb)])[0]:.4f}")
