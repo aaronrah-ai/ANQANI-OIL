@@ -394,17 +394,26 @@ elif section == "4. Pythagoras–φ–Kepler Geometry":
             c1.metric("Kepler Resonance Score", f"{kclf.predict_proba([(ka, kc)])[0]:.4f}")
             c2.metric("Classification", "Kepler-Resonant (1)" if kclf.predict([(ka, kc)])[0] == 1 else "Non-Resonant (0)")
 
-    with k3:
+        with k3:
         st.subheader("Fibonacci & Power-Law Population Forecaster")
-        pop_x = st.number_input("Base Variable (x):", min_value=0.5, value=3.0, step=0.5, key="k3_x")
-        pop_n = st.number_input("Exponent Step (n):", min_value=0.5, value=4.0, step=0.5, key="k3_n")
+        step_t = st.number_input("Time Step (t):", min_value=1.0, value=7.0, step=1.0, key="k3_t")
         if PopForecaster:
-            X_pop = [(2.0, 2.0), (2.0, 3.0), (3.0, 2.0), (3.0, 3.0), (4.0, 2.0), (4.0, 3.0)]
-            y_pop = [8.2, 16.5, 18.4, 54.8, 32.5, 129.0]
-            pf = PopForecaster(lr=0.005, epochs=1500).fit(X_pop, y_pop)
+            import inspect
+            X_pop = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+            y_pop = [10.0, 22.0, 48.0, 105.0, 230.0, 505.0]
+            pf_params = inspect.signature(PopForecaster.__init__).parameters
+            pf_kw = {k: v for k, v in [("learning_rate", 0.005), ("lr", 0.005), ("epochs", 1500)] if k in pf_params}
+            pf = PopForecaster(**pf_kw)
+            pf.fit(X_pop, y_pop)
+            preds = pf.predict(X_pop)
+            y_mean = sum(y_pop) / len(y_pop)
+            ss_res = sum((yt - yp) ** 2 for yt, yp in zip(y_pop, preds))
+            ss_tot = sum((yt - y_mean) ** 2 for yt in y_pop)
+            r2_val = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 1.0
             c1, c2 = st.columns(2)
-            c1.metric("Forecasted Value", f"{pf.predict([(pop_x, pop_n)])[0]:.2f}")
-            c2.metric("R² Score", f"{pf.score(X_pop, y_pop):.6f}")
+            c1.metric(f"Forecast at t={step_t:.0f}", f"{pf.predict([step_t])[0]:.2f}")
+            c2.metric("R² Score", f"{r2_val:.6f}")
+
 
     with k4:
         st.subheader("Binet Closed-Form & Log-Volume Estimator")
