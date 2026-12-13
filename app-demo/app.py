@@ -402,8 +402,6 @@ def train_wave_models(_ac_cls, _rf_cls, _dr_cls, _fl_cls):
     m_fl = init_safe(_fl_cls, 0.005, 1200).fit(x_fib, y_fib) if _fl_cls else None
     return (m_ac, t_data, y_wave), (m_rf, x_power, y_power), (m_dr, x_drive, y_drive), (m_fl, x_fib, y_fib)
 
-
-
     w1, w2, w3, w4 = st.tabs([
         "φ-Acoustic Wave (P.29)",
         "DC/AC RF Power (P.30)",
